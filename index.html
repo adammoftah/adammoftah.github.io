@@ -289,7 +289,13 @@ function layout(now) {
       const xl = xsAt.length ? Math.min(...xsAt) : x0;
       nm.style.left = (xl + 20 - x0) + 'px'; nm.style.top = (ly - y0 - 14) + 'px';
     }
-    if (isT) { const inn = el.querySelector('.in'); inn.style.left = (28) + 'px'; inn.style.top = (tall ? 22 : cy - y0 - 40) + 'px'; el.classList.toggle('band', tall); }
+    if (isT) { const inn = el.querySelector('.in'); el.classList.toggle('band', tall); inn.style.left = (28) + 'px';
+      // start at the pane's middle, then move up until the whole block (with room to spare) sits inside the pane
+      const inside = (x, y) => { let c = false; for (let q = 0, r = poly.length - 1; q < poly.length; r = q++) { const a = poly[q], b = poly[r]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+      const bw = inn.offsetWidth, bh = inn.offsetHeight, pad = 18;
+      let t = tall ? 22 : cy - y0 - 40;
+      while (t > 22 && !(inside(x0 + 28 - pad, y0 + t + bh + pad) && inside(x0 + 28 + bw + pad, y0 + t + bh + pad) && inside(x0 + 28 + bw + pad, y0 + t - pad))) t -= 4;
+      inn.style.top = Math.max(22, t) + 'px'; }
   });
   setLead(segs);
   lead.setAttribute('viewBox', `0 0 ${W} ${H}`);
