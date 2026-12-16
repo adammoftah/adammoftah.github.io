@@ -121,6 +121,7 @@ html.tall #play,html.tall #knobs{display:none!important}
 /* Opened piece */
 #detail{position:fixed;inset:0;z-index:10;overflow-y:auto;overflow-x:hidden;background:rgba(10,10,10,0)}
 #detail .hf{position:absolute;overflow:hidden;background:#111}
+#detail .hf .ghost{position:absolute;color:rgba(255,255,255,.62);-webkit-text-stroke:1.5px rgba(10,10,10,.45);pointer-events:none;white-space:nowrap;text-shadow:0 2px 28px rgba(0,0,0,.4)}
 #detail .hf video,#detail .hf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #detail .hf.fit video,#detail .hf.fit img{object-fit:contain}
 #detail .hf canvas{position:absolute;inset:0;display:block}
@@ -656,7 +657,15 @@ function openPiece(it, instant) {
     const fd = { getElementById: i => sh.getElementById(i), querySelector: q => sh.querySelector(q), querySelectorAll: q => sh.querySelectorAll(q), createElement: t => document.createElement(t), createTextNode: t => document.createTextNode(t), body: sh, documentElement: sh };
     try { new Function('document', C.js)(fd); } catch (e) { console.warn('controller', e); } }
   document.body.append(det);
-  if (D.art) aboutArt(det.querySelector('canvas.art'));
+  if (D.art) {
+    aboutArt(det.querySelector('canvas.art'));
+    // The Pachow wordmark stays where it was, see-through over the art.
+    const h1 = it.el.querySelector('h1'), hr = h1.getBoundingClientRect(), cs = getComputedStyle(h1), g = document.createElement('div');
+    g.className = 'ghost'; g.textContent = 'Pachow';
+    Object.assign(g.style, { left: (hr.left - to.left) + 'px', top: (hr.top - to.top) + 'px', font: `${cs.fontWeight} ${cs.fontSize}/${cs.lineHeight} ${cs.fontFamily}`, letterSpacing: cs.letterSpacing });
+    det.querySelector('.hf').append(g);
+    if (!instant) g.animate([{ color: '#fff' }, { color: '#fff', offset: .35 }, { color: 'rgba(255,255,255,.62)' }], { duration: 1600, easing: 'ease-in-out' });
+  }
   for (const v of det.querySelectorAll('video')) { v.muted = true; v.play().catch(() => {}); }
   const hf = det.querySelector('.hf');
   const start = { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', clipPath: poly(it.local) };
